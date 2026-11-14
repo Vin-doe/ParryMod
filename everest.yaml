@@ -1,0 +1,6 @@
+- Name: ParryMod
+  Version: 0.1.1
+  DLL: bin/ParryMod.dll
+  Dependencies:
+    - Name: EverestCore
+      Version: 1.5935.0

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+    <sampleEntity path="objects/ParryMod/sampleEntity/" start="idle">
+        <Justify x="0.5" y="0.5" />
+        <Anim id="idle" path="idle" delay="0.1" frames="0" />
+    </sampleEntity>
+
+    <parryShield path="objects/ParryMod/parryShield/">
+        <Justify x="0.5" y="0.8" />
+        <Anim id="parryShieldAnim" path="parryShield" delay="0.05"/>
+    </parryShield>
+
+    <parryRefill path="objects/ParryMod/parryRefill/">
+        <Center />
+        <Loop id="idle" path="parry_refill_dark" delay="0.1" />
+    </parryRefill>
+</Sprites>
