@@ -11,6 +11,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Monocle;
 using MonoMod.Cil;
+using MonoMod.ModInterop;
 using MonoMod.RuntimeDetour;
 using MonoMod.Utils;
 using System;
@@ -56,6 +57,8 @@ public class ParryModModule : EverestModule {
     private ILHook onSquishHook_instance;
     public override void Load()
     {
+        typeof(ParryModModule).ModInterop();
+
         // TODO: apply any hooks that should always be active
         On.Celeste.Level.Update += LevelUpdate;
         On.Celeste.Level.LoadLevel += LoadLevel;

@@ -812,7 +812,7 @@
 {ca8ffe65-72eb-4fb3-9c3d-27fef47bc3d1} event:/ui/world_map/whoosh/700ms_forward
 {2dca99b6-dcf5-40e6-8cd1-c72f97d364cd} event:/ui/world_map/whoosh/900ms_back
 {21a98c43-8e79-4b8a-8963-a269735f3989} event:/ui/world_map/whoosh/900ms_forward
-{0aca4db5-0fd2-4ecc-9b39-59c1faf18d3c} event:/parry_mod/parry
+{4a9f4fbb-9887-47a2-8d60-4939d2dce6f4} event:/parry_mod/parry
 {ea595d6d-cb07-4897-81cb-4830bf5823cb} event:/!!!_README_FIRST
 {c7aad72f-9796-42d3-980b-d093fd765716} bus:/
 {aac396d1-a63f-418a-810a-5d5a59fb2c43} bus:/gameplay_sfx
@@ -999,4 +999,4 @@
 {98263171-3ea2-482b-abb7-9af01e4c002a} bank:/sfx
 {f0efde81-92ec-4f1a-8b48-815f4d8a3255} bank:/ui
 {f42d1384-f9ea-4ba4-9e08-a4d067c55b3b} bank:/Master Bank
-{3ae6b727-b219-4322-8910-353573daf420} bank:/ParryMod
+{95f70c67-e46e-4ebb-9180-849de19ba4dd} bank:/parry_mod
