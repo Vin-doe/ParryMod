@@ -31,8 +31,7 @@ public class ParryModModule : EverestModule {
     private static short invulnerable = 0;
     private static bool parryEnabled = false;
     private static bool parryShouldFail = false;
-    private static Sprite parryShieldSprite;
-
+    
     public override Type SettingsType => typeof(ParryModModuleSettings);
     public static ParryModModuleSettings Settings => (ParryModModuleSettings) Instance._Settings;
 
@@ -57,6 +56,9 @@ public class ParryModModule : EverestModule {
     private ILHook onSquishHook_instance;
     public override void Load()
     {
+        // typeof(SpeedrunToolImports).ModInterop();
+        // SpeedrunToolImports.RegisterStatic?.Invoke(typeof(Sprite), nameof(parryShieldSprite));
+
         // TODO: apply any hooks that should always be active
         On.Celeste.Level.Update += LevelUpdate;
         On.Celeste.Level.LoadLevel += LoadLevel;
@@ -102,14 +104,16 @@ public class ParryModModule : EverestModule {
         //TODO: set up the 5 frames for the parry shield, then start working on the parry refil
         if (Settings.ParryButton.Pressed && ParryCountHandler.GetParryCount() > 0)
         {
+            System.Console.WriteLine(player.Contains(ParryCountHandler.getParryShieldSprite()));
+
             ParryCountHandler.UseParry();
 
             parryEnabled = true;
 
-            AddSprites(player);
+            // AddSprites(player);
 
-            parryShieldSprite.Visible = true;
-            parryShieldSprite.Play("parryShieldAnim");
+            ParryCountHandler.getParryShieldSprite().Visible = true;
+            ParryCountHandler.getParryShieldSprite().Play("parryShieldAnim");
 
             // start a 5f timer or something?
             // if it hits a hitbox in that time, then start the parry
@@ -142,10 +146,6 @@ public class ParryModModule : EverestModule {
             }
 
             invulnerable--;
-            // if (invulnerable == 0)
-            // {
-            //     Reset();
-            // }
         }
     }
 
@@ -162,6 +162,7 @@ public class ParryModModule : EverestModule {
             ILLabel exitIf = cursor.DefineLabel();
 
             // evenIfInvincible && !parryActive ... ah fuck
+            //okay so this is a funny bug but it causes a problem when the player actually needs to die or the game crashes (e.g. 5a seeker cutscene)
 
             cursor.EmitDelegate<Func<bool>>(CheckParry);
             cursor.EmitBrtrue(exitIf);
@@ -201,10 +202,10 @@ public class ParryModModule : EverestModule {
 
     private static void PlayerSpawn(Player player)
     {
-        player.Add(new ParryCountHandler(true, false));
 
-        parryShieldSprite = GFX.SpriteBank.Create("parryShield");
-        AddSprites(player);
+        Sprite parryShieldSprite = GFX.SpriteBank.Create("parryShield");
+        player.Add(new ParryCountHandler(true, false, parryShieldSprite));
+        player.Add(parryShieldSprite);
 
         parryShieldSprite.OnFinish += finish => parryShieldSprite.Visible = false;
         
@@ -212,17 +213,6 @@ public class ParryModModule : EverestModule {
     }
 
 
-/// <summary>
-/// uhhh okay this is a workaround... savestates gets buggy with this sprite and won't save the sprite i added to the player so i'm checking if it exists every time you try to parry. take that savestates...
-/// </summary>
-/// <param name="player"></param>
-    private static void AddSprites(Player player)
-    {
-        if (!player.Contains(parryShieldSprite))
-        {
-            player.Add(parryShieldSprite);
-        }
-    }
     private static void ParryShouldFail()
     {
         parryShouldFail = true;
@@ -239,9 +229,6 @@ public class ParryModModule : EverestModule {
         ))
         {
             cursor.EmitCall(((Delegate)ParryShouldFail).Method);
-
-            System.Console.WriteLine();
-            System.Console.WriteLine(cursor.ToString());
         }
     }
 }
