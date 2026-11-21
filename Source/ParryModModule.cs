@@ -57,8 +57,6 @@ public class ParryModModule : EverestModule {
     private ILHook onSquishHook_instance;
     public override void Load()
     {
-        typeof(ParryModModule).ModInterop();
-
         // TODO: apply any hooks that should always be active
         On.Celeste.Level.Update += LevelUpdate;
         On.Celeste.Level.LoadLevel += LoadLevel;
@@ -77,7 +75,6 @@ public class ParryModModule : EverestModule {
         onSquishHook_instance.Dispose();
     }
 
-
     private static void Reset()
     {
         parryTimer = 0;
@@ -87,6 +84,7 @@ public class ParryModModule : EverestModule {
     private static void LoadLevel(On.Celeste.Level.orig_LoadLevel O, Level self, Player.IntroTypes playerIntro, bool isFromLoader)
     {
         O(self, playerIntro, isFromLoader);
+
         invulnerable = 0;
     }
     
@@ -102,11 +100,13 @@ public class ParryModModule : EverestModule {
         }
 
         //TODO: set up the 5 frames for the parry shield, then start working on the parry refil
-        if (Settings.ParryButton.Pressed && ParryRefillHandler.GetParryCount() > 0)
+        if (Settings.ParryButton.Pressed && ParryCountHandler.GetParryCount() > 0)
         {
-            ParryRefillHandler.UseParry();
+            ParryCountHandler.UseParry();
 
             parryEnabled = true;
+
+            AddSprites(player);
 
             parryShieldSprite.Visible = true;
             parryShieldSprite.Play("parryShieldAnim");
@@ -201,14 +201,28 @@ public class ParryModModule : EverestModule {
 
     private static void PlayerSpawn(Player player)
     {
-        parryShieldSprite = GFX.SpriteBank.Create("parryShield");
+        player.Add(new ParryCountHandler(true, false));
 
-        player.Add(parryShieldSprite);
+        parryShieldSprite = GFX.SpriteBank.Create("parryShield");
+        AddSprites(player);
+
         parryShieldSprite.OnFinish += finish => parryShieldSprite.Visible = false;
-        ParryRefillHandler.Reset();
+        
         invulnerable = 0;
     }
 
+
+/// <summary>
+/// uhhh okay this is a workaround... savestates gets buggy with this sprite and won't save the sprite i added to the player so i'm checking if it exists every time you try to parry. take that savestates...
+/// </summary>
+/// <param name="player"></param>
+    private static void AddSprites(Player player)
+    {
+        if (!player.Contains(parryShieldSprite))
+        {
+            player.Add(parryShieldSprite);
+        }
+    }
     private static void ParryShouldFail()
     {
         parryShouldFail = true;
@@ -217,6 +231,7 @@ public class ParryModModule : EverestModule {
     {
         ILCursor cursor = new ILCursor(il);
 
+        //i got lazy with matching the call here so spread is 2 :3
         if(cursor.TryGotoNextBestFit(MoveType.After, maxInstructionSpread: 2,
             static instr => instr.MatchLdcI4(3),
             static instr => instr.MatchLdcI4(5),

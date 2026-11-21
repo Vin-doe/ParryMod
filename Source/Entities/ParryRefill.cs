@@ -65,6 +65,6 @@ public class ParryRefill : Refill {
 
     private bool UseParryRefill()
     {
-        return ParryRefillHandler.AddParry(1, 1);
+        return ParryCountHandler.AddParry(1, 1);
     }
 }
