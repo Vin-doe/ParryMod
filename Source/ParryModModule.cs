@@ -104,13 +104,9 @@ public class ParryModModule : EverestModule {
         //TODO: set up the 5 frames for the parry shield, then start working on the parry refil
         if (Settings.ParryButton.Pressed && ParryCountHandler.GetParryCount() > 0)
         {
-            System.Console.WriteLine(player.Contains(ParryCountHandler.getParryShieldSprite()));
-
             ParryCountHandler.UseParry();
 
             parryEnabled = true;
-
-            // AddSprites(player);
 
             ParryCountHandler.getParryShieldSprite().Visible = true;
             ParryCountHandler.getParryShieldSprite().Play("parryShieldAnim");
@@ -202,7 +198,6 @@ public class ParryModModule : EverestModule {
 
     private static void PlayerSpawn(Player player)
     {
-
         Sprite parryShieldSprite = GFX.SpriteBank.Create("parryShield");
         player.Add(new ParryCountHandler(true, false, parryShieldSprite));
         player.Add(parryShieldSprite);
