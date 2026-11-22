@@ -25,12 +25,6 @@ namespace Celeste.Mod.ParryMod;
 
 public class ParryModModule : EverestModule {
     public static ParryModModule Instance { get; private set; }
-
-    private const short PARRY_WINDOW_FRAMES = 5;
-    private static short parryTimer = 0;
-    private static short invulnerable = 0;
-    private static bool parryEnabled = false;
-    private static bool parryShouldFail = false;
     
     public override Type SettingsType => typeof(ParryModModuleSettings);
     public static ParryModModuleSettings Settings => (ParryModModuleSettings) Instance._Settings;
@@ -77,17 +71,10 @@ public class ParryModModule : EverestModule {
         onSquishHook_instance.Dispose();
     }
 
-    private static void Reset()
-    {
-        parryTimer = 0;
-        parryEnabled = false;
-    }
 
     private static void LoadLevel(On.Celeste.Level.orig_LoadLevel O, Level self, Player.IntroTypes playerIntro, bool isFromLoader)
     {
         O(self, playerIntro, isFromLoader);
-
-        invulnerable = 0;
     }
     
     private static void LevelUpdate(On.Celeste.Level.orig_Update O, Level self)
@@ -102,34 +89,23 @@ public class ParryModModule : EverestModule {
         }
 
         //TODO: set up the 5 frames for the parry shield, then start working on the parry refil
-        if (Settings.ParryButton.Pressed && ParryCountHandler.GetParryCount() > 0)
+        if (Settings.ParryButton.Pressed && ParryHandler.GetParryCount() > 0)
         {
-            ParryCountHandler.UseParry();
+            ParryHandler.UseParry();
 
-            parryEnabled = true;
+            ParryHandler.getParryShieldSprite().Visible = true;
+            ParryHandler.getParryShieldSprite().Play("parryShieldAnim");
 
-            ParryCountHandler.getParryShieldSprite().Visible = true;
-            ParryCountHandler.getParryShieldSprite().Play("parryShieldAnim");
 
-            // start a 5f timer or something?
-            // if it hits a hitbox in that time, then start the parry
-            if (parryTimer >= PARRY_WINDOW_FRAMES)
-            {
-                Reset();
-            }
-            else
-            {
-                parryTimer++;
-            }
         }
-        else if (Settings.ParryButton.Released && parryEnabled)
+        else if (Settings.ParryButton.Released && ParryHandler.ParryEnabled)
         {
-            Reset();
+            ParryHandler.Reset();
         }
 
-        if(invulnerable > 0)
+        if(ParryHandler.Invulnerable > 0)
         {
-            if(invulnerable == 20)
+            if(ParryHandler.Invulnerable == 20)
             {
                 for (float num = 0f; num < (float)Math.PI * 2f; num += 0.17453292f)
                 {
@@ -141,7 +117,7 @@ public class ParryModModule : EverestModule {
                 Celeste.Freeze(3.0f/60.0f);
             }
 
-            invulnerable--;
+            ParryHandler.DecrementInvulnerable();
         }
     }
 
@@ -160,7 +136,7 @@ public class ParryModModule : EverestModule {
             // evenIfInvincible && !parryActive ... ah fuck
             //okay so this is a funny bug but it causes a problem when the player actually needs to die or the game crashes (e.g. 5a seeker cutscene)
 
-            cursor.EmitDelegate<Func<bool>>(CheckParry);
+            cursor.EmitDelegate<Func<bool>>(ParryHandler.CheckParry);
             cursor.EmitBrtrue(exitIf);
 
             cursor.GotoNext(MoveType.After, instr => instr.MatchRet());
@@ -172,46 +148,19 @@ public class ParryModModule : EverestModule {
         // }
     }
     
-    private static bool CheckParry()
-    {
-        bool parryActive = false;
 
-        //all cases you should not die if passes
-        if ((parryEnabled || invulnerable != 0) && !parryShouldFail)
-        {
-            // if first parry moment
-            if(invulnerable == 0 || parryEnabled)
-            {
-                Reset();
-                invulnerable = 20;
-            }
-
-            parryActive = true;
-        }
-        else
-        {
-            parryShouldFail = false;
-            parryActive = false;
-        }
-        return parryActive;
-    }
 
     private static void PlayerSpawn(Player player)
     {
         Sprite parryShieldSprite = GFX.SpriteBank.Create("parryShield");
-        player.Add(new ParryCountHandler(true, false, parryShieldSprite));
+        player.Add(new ParryHandler(true, false, parryShieldSprite));
         player.Add(parryShieldSprite);
-
-        parryShieldSprite.OnFinish += finish => parryShieldSprite.Visible = false;
         
-        invulnerable = 0;
+        parryShieldSprite.OnFinish += finish => parryShieldSprite.Visible = false;
     }
 
 
-    private static void ParryShouldFail()
-    {
-        parryShouldFail = true;
-    }
+
     private static void OnSquishHook(ILContext il)
     {
         ILCursor cursor = new ILCursor(il);
@@ -223,7 +172,7 @@ public class ParryModModule : EverestModule {
             static instr => instr.MatchBrtrue(out _)
         ))
         {
-            cursor.EmitCall(((Delegate)ParryShouldFail).Method);
+            cursor.EmitCall(((Delegate)ParryHandler.ParryShouldFail).Method);
         }
     }
 }
