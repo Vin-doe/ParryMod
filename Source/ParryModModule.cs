@@ -105,7 +105,7 @@ public class ParryModModule : EverestModule {
 
         if(ParryHandler.Invulnerable > 0)
         {
-            if(ParryHandler.Invulnerable == 20)
+            if(ParryHandler.Invulnerable == ParryHandler.INVINCIBILITY_FRAMES)
             {
                 for (float num = 0f; num < (float)Math.PI * 2f; num += 0.17453292f)
                 {

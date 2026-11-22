@@ -4,6 +4,7 @@ using Monocle;
 
 public class ParryHandler : Component {
     private const short PARRY_WINDOW_FRAMES = 5;
+    public static short INVINCIBILITY_FRAMES { get; } = 12;
     private static short parryTimer = 0;
     public static short Invulnerable {get; private set;} = 0;
     public static bool ParryEnabled {get; private set;}= false;
@@ -46,7 +47,7 @@ public class ParryHandler : Component {
             if(Invulnerable == 0 || ParryEnabled)
             {
                 Reset();
-                Invulnerable = 20;
+                Invulnerable = INVINCIBILITY_FRAMES;
             }
 
             parryActive = true;
